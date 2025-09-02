@@ -2,11 +2,12 @@ package persian
 
 import (
 	"fmt"
+	"math"
 	"regexp"
 	"strings"
 )
 
-//ToPersianDigits Converts all English digits in the string to Persian digits.
+// ToPersianDigits Converts all English digits in the string to Persian digits.
 func ToPersianDigits(text string) string {
 	return strings.NewReplacer(
 		"0", "۰",
@@ -22,12 +23,12 @@ func ToPersianDigits(text string) string {
 	).Replace(text)
 }
 
-//ToPersianDigitsFromInt Converts integer value to string with Persian digits.
+// ToPersianDigitsFromInt Converts integer value to string with Persian digits.
 func ToPersianDigitsFromInt(value int) string {
 	return ToPersianDigits(fmt.Sprintf("%d", value))
 }
 
-//ToEnglishDigits Converts all Persian digits in the string to English digits.
+// ToEnglishDigits Converts all Persian digits in the string to English digits.
 func ToEnglishDigits(text string) string {
 	return strings.NewReplacer(
 		"۰", "0",
@@ -54,31 +55,31 @@ func ToEnglishDigits(text string) string {
 	).Replace(text)
 }
 
-//OnlyEnglishNumbers extracts only English digits from string.
+// OnlyEnglishNumbers extracts only English digits from string.
 func OnlyEnglishNumbers(text string) string {
 	re := regexp.MustCompile("[^0-9.]")
 	return re.ReplaceAllLiteralString(text, "")
 }
 
-//OnlyPersianNumbers extracts only Persian digits from string.
+// OnlyPersianNumbers extracts only Persian digits from string.
 func OnlyPersianNumbers(text string) string {
 	re := regexp.MustCompile("[^۰-۹.]")
 	return re.ReplaceAllLiteralString(text, "")
 }
 
-//OnlyNumbers extracts only digits from string.
+// OnlyNumbers extracts only digits from string.
 func OnlyNumbers(text string) string {
 	re := regexp.MustCompile("[^۰-۹0-9.]")
 	return re.ReplaceAllLiteralString(text, "")
 }
 
-//OnlyPersianAlpha extracts only persian alphabetes from string.
+// OnlyPersianAlpha extracts only persian alphabetes from string.
 func OnlyPersianAlpha(text string) string {
 	re := regexp.MustCompile("[^\u0600-\u06FF.]")
 	return re.ReplaceAllLiteralString(text, "")
 }
 
-//SwitchToPersianKey converts English chars to their equivalent Persian char on keyboard.
+// SwitchToPersianKey converts English chars to their equivalent Persian char on keyboard.
 func SwitchToPersianKey(text string) string {
 	return strings.NewReplacer(
 		"q", "ض",
@@ -116,7 +117,7 @@ func SwitchToPersianKey(text string) string {
 	).Replace(text)
 }
 
-//SwitchToEnglishKey converts Persian chars to their equivalent English char on keyboard.
+// SwitchToEnglishKey converts Persian chars to their equivalent English char on keyboard.
 func SwitchToEnglishKey(text string) string {
 	return strings.NewReplacer(
 		"ض", "q",
@@ -154,7 +155,7 @@ func SwitchToEnglishKey(text string) string {
 	).Replace(text)
 }
 
-//FixArabic used for converting Arabic characters to Persian.
+// FixArabic used for converting Arabic characters to Persian.
 func FixArabic(text string) string {
 	return strings.NewReplacer(
 		"ي", "ی",
@@ -169,9 +170,8 @@ func FixArabic(text string) string {
 	).Replace(text)
 }
 
-
-//Normalize used for Normalize Persian for sort and equality check.
-//TODO: Complete list according to Persian Collation
+// Normalize used for Normalize Persian for sort and equality check.
+// TODO: Complete list according to Persian Collation
 func Normalize(text string) string {
 	return strings.NewReplacer(
 		"ي", "ی",
@@ -185,17 +185,16 @@ func Normalize(text string) string {
 		"‍", " ",
 		"‌", " ",
 		"ى", "ی",
-		"ٱ","ا" ,
-		"آ","ا" ,
-		"ء","ا" ,
-		"ئ","ی" ,
-		"أ","ا" ,
-		"ة","ه" ,
+		"ٱ", "ا",
+		"آ", "ا",
+		"ء", "ا",
+		"ئ", "ی",
+		"أ", "ا",
+		"ة", "ه",
 	).Replace(text)
 }
 
-
-//Reverse reverses the given string.
+// Reverse reverses the given string.
 func Reverse(s string) string {
 	runes := []rune(s)
 	for i, j := 0, len(runes)-1; i < j; i, j = i+1, j-1 {
@@ -238,4 +237,68 @@ func CheckIsEnglish(text string) bool {
 		}
 	}
 	return true
+}
+
+// SortPersian can be passed to slices.SortStableFunc for correctly sorting persian strings, it also supports strings with multiple languages
+func SortPersian(a, b string) int {
+	var persianRuneOrder map[rune]int = map[rune]int{
+		'ا': 1,
+		'ب': 2,
+		'پ': 3,
+		'ت': 4,
+		'ث': 5,
+		'ج': 6,
+		'چ': 7,
+		'ح': 8,
+		'خ': 9,
+		'د': 10,
+		'ذ': 11,
+		'ر': 12,
+		'ز': 13,
+		'ژ': 14,
+		'س': 15,
+		'ش': 16,
+		'ص': 17,
+		'ض': 18,
+		'ط': 19,
+		'ظ': 20,
+		'ع': 21,
+		'غ': 22,
+		'ف': 23,
+		'ق': 24,
+		'ک': 25,
+		'گ': 26,
+		'ل': 27,
+		'م': 28,
+		'ن': 29,
+		'و': 30,
+		'ه': 31,
+		'ی': 32,
+	}
+
+	a = FixArabic(a)
+	b = FixArabic(b)
+
+	for i := 0; i < int(math.Min(float64(len(a)), float64(len(b)))); i++ {
+		if a[i] == b[i] {
+			continue
+		}
+
+		aRune, ok := persianRuneOrder[rune(a[i])]
+		if !ok {
+			aRune = int(a[i])
+		}
+
+		bRune, ok := persianRuneOrder[rune(b[i])]
+		if !ok {
+			bRune = int(a[i])
+		}
+
+		if aRune < bRune {
+			return -1
+		}
+		return 1
+	}
+
+	return 1
 }
