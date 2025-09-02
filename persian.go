@@ -280,7 +280,7 @@ func SortPersian(a, b string) int {
 	b = FixArabic(b)
 
 	for i := 0; i < int(math.Min(float64(len(a)), float64(len(b)))); i++ {
-		if a[i] < b[i] {
+		if a[i] == b[i] {
 			continue
 		}
 
