@@ -6,6 +6,39 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.4.0]
+
+### Added
+
+- **A command-line tool**, `cmd/persian`, exposing every transformation as a
+  filter. Text comes from the arguments or from standard input, so it works
+  both as a one-off and in a pipeline.
+
+  ```sh
+  go install github.com/amiranmanesh/persian/cmd/persian@latest
+  persian normalize "مقالهٔ علي‌رضا"          # مقاله علی رضا
+  cat names.txt | persian normalize > keys.txt
+  ```
+
+  `is-english` exits 1 when the answer is no, so a shell can branch on it.
+
+- **A container image** at `ghcr.io/amiranmanesh/persian`, built for
+  `linux/amd64` and `linux/arm64` from `scratch` — a static binary and nothing
+  else.
+
+  ```sh
+  docker run --rm ghcr.io/amiranmanesh/persian normalize "علي‌رضا"
+  ```
+
+- **Prebuilt binaries** for Linux, macOS and Windows on amd64 and arm64,
+  attached to each release with a `checksums.txt`.
+
+- CI now builds the container image and smoke-tests it on every pull request,
+  so a broken Dockerfile fails before a tag makes it permanent.
+
+The library itself is unchanged, and still has no dependencies: the CLI uses
+only the standard library, so nothing new reaches anyone importing the package.
+
 ## [1.3.0]
 
 The first release with a `go.mod`, and the first published under this import
@@ -81,6 +114,7 @@ semantic version, so the Go module proxy ignores it.
 - `Normalize`.
 - `OnlyPersianAlpha` and `CheckIsEnglish`.
 
-[Unreleased]: https://github.com/amiranmanesh/persian/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/amiranmanesh/persian/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/amiranmanesh/persian/releases/tag/v1.4.0
 [1.3.0]: https://github.com/amiranmanesh/persian/releases/tag/v1.3.0
 [1.2]: https://github.com/mavihq/persian/releases/tag/v1.2

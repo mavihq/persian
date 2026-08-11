@@ -76,6 +76,41 @@ func main() {
 
 <div dir="rtl">
 
+## خط فرمان
+
+همان تبدیل‌ها به‌صورت یک فیلتر، برای تمیزکردن یک فایل یا بررسی یک رشته بدون
+نوشتن برنامه.
+
+</div>
+
+```sh
+go install github.com/amiranmanesh/persian/cmd/persian@latest
+```
+
+```sh
+docker run --rm ghcr.io/amiranmanesh/persian normalize "علي‌رضا"
+```
+
+```console
+$ persian normalize "مقالهٔ علي‌رضا"
+مقاله علی رضا
+
+$ persian currency -unit toman 1234567
+۱،۲۳۴،۵۶۷ تومان
+
+$ persian key-to-persian sghl o,fd
+سلام خوبی
+
+$ cat names.txt | persian normalize > keys.txt
+```
+
+<div dir="rtl">
+
+فایل‌های اجرایی آمادهٔ Linux و macOS و Windows به هر
+[ریلیز](https://github.com/amiranmanesh/persian/releases) پیوست شده‌اند.
+`persian --help` هر دوازده دستور را فهرست می‌کند. متن از آرگومان‌ها خوانده
+می‌شود، و اگر آرگومانی نبود از ورودی استاندارد.
+
 ## توابع
 
 مرجع کامل به همراه مثال‌های اجرایی: **[pkg.go.dev](https://pkg.go.dev/github.com/amiranmanesh/persian)**

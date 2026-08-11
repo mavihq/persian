@@ -71,6 +71,40 @@ func main() {
 }
 ```
 
+## Command line
+
+The same transformations as a filter, for cleaning a file or checking a string
+without writing a program.
+
+```sh
+go install github.com/amiranmanesh/persian/cmd/persian@latest
+```
+
+```sh
+docker run --rm ghcr.io/amiranmanesh/persian normalize "علي‌رضا"
+```
+
+Prebuilt binaries for Linux, macOS and Windows are attached to every
+[release](https://github.com/amiranmanesh/persian/releases).
+
+```console
+$ persian normalize "مقالهٔ علي‌رضا"
+مقاله علی رضا
+
+$ persian currency -unit toman 1234567
+۱،۲۳۴،۵۶۷ تومان
+
+$ persian key-to-persian sghl o,fd
+سلام خوبی
+
+$ cat names.txt | persian normalize > keys.txt
+
+$ persian is-english "$name" && echo "latin"   # exits 1 when it is not
+```
+
+`persian --help` lists all twelve commands. Text comes from the arguments, or
+from standard input when there are none.
+
 ## API
 
 Full reference with runnable examples: **[pkg.go.dev](https://pkg.go.dev/github.com/amiranmanesh/persian)**.
