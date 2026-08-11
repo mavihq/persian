@@ -81,11 +81,16 @@ go install github.com/amiranmanesh/persian/cmd/persian@latest
 ```
 
 ```sh
-docker run --rm ghcr.io/amiranmanesh/persian normalize "علي‌رضا"
+docker run --rm ghcr.io/amiranmanesh/persian normalize "علي كريم"
 ```
 
+The image is `FROM scratch` — a static binary and nothing else — and is built
+for `linux/amd64` and `linux/arm64`. Its tags follow the registry convention
+and drop the leading `v`: `latest`, `1`, `1.4`, `1.4.0`.
+
 Prebuilt binaries for Linux, macOS and Windows are attached to every
-[release](https://github.com/amiranmanesh/persian/releases).
+[release](https://github.com/amiranmanesh/persian/releases), with a
+`checksums.txt` to verify them.
 
 ```console
 $ persian normalize "مقالهٔ علي‌رضا"

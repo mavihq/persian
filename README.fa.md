@@ -88,7 +88,7 @@ go install github.com/amiranmanesh/persian/cmd/persian@latest
 ```
 
 ```sh
-docker run --rm ghcr.io/amiranmanesh/persian normalize "علي‌رضا"
+docker run --rm ghcr.io/amiranmanesh/persian normalize "علي كريم"
 ```
 
 ```console
@@ -106,8 +106,13 @@ $ cat names.txt | persian normalize > keys.txt
 
 <div dir="rtl">
 
+ایمیج `FROM scratch` است — یک باینری استاتیک و هیچ چیز دیگر — و برای
+`linux/amd64` و `linux/arm64` ساخته می‌شود. تگ‌هایش طبق قرارداد رجیستری `v`
+ابتدایی را ندارند: `latest` و `1` و `1.4` و `1.4.0`.
+
 فایل‌های اجرایی آمادهٔ Linux و macOS و Windows به هر
-[ریلیز](https://github.com/amiranmanesh/persian/releases) پیوست شده‌اند.
+[ریلیز](https://github.com/amiranmanesh/persian/releases) پیوست شده‌اند، همراه
+با `checksums.txt` برای بررسی درستی‌شان.
 `persian --help` هر دوازده دستور را فهرست می‌کند. متن از آرگومان‌ها خوانده
 می‌شود، و اگر آرگومانی نبود از ورودی استاندارد.
 

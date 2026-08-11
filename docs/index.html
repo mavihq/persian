@@ -250,6 +250,7 @@ body.fa .cards .fa-only, body.fa .fa-only.block { display: block; }
     <nav>
       <a href="#why" class="hide-sm"><span class="en-only">Why</span><span class="fa-only">چرا</span></a>
       <a href="#try"><span class="en-only">Try it</span><span class="fa-only">امتحان</span></a>
+      <a href="#cli" class="hide-sm">CLI</a>
       <a href="#api" class="hide-sm">API</a>
       <a href="https://pkg.go.dev/github.com/amiranmanesh/persian" class="hide-sm">docs</a>
       <a href="https://github.com/amiranmanesh/persian" class="strong">GitHub</a>
@@ -381,6 +382,37 @@ persian.Normalize(<span class="s">"علي‌رضا"</span>) == persian.Normalize
 <span class="c">// Money, in Persian digits with Persian grouping.</span>
 persian.Toman(<span class="s">"1234567"</span>) <span class="c">// "۱،۲۳۴،۵۶۷ تومان"</span>
 </pre>
+  </div>
+</section>
+
+<section id="cli">
+  <div class="wrap">
+    <h2><span class="en-only">Command line</span><span class="fa-only">خط فرمان</span></h2>
+    <p class="section-lede">
+      <span class="en-only">The same transformations as a filter.</span>
+      <span class="fa-only">همان تبدیل‌ها، به‌صورت یک فیلتر.</span>
+    </p>
+<pre class="code"><span class="c"># Install it, or run it without installing anything.</span>
+go install github.com/amiranmanesh/persian/cmd/persian@latest
+docker run --rm ghcr.io/amiranmanesh/persian normalize <span class="s">"علي كريم"</span>
+
+<span class="c"># Twelve commands. Text comes from the arguments, or from stdin.</span>
+persian normalize <span class="s">"مقالهٔ علي كريم"</span>       <span class="c"># مقاله علی کریم</span>
+persian currency -unit toman 1234567   <span class="c"># ۱،۲۳۴،۵۶۷ تومان</span>
+persian key-to-persian sghl o,fd       <span class="c"># سلام خوبی</span>
+cat names.txt | persian normalize &gt; keys.txt
+
+<span class="c"># is-english exits 1 when the answer is no, so a shell can branch on it.</span>
+persian is-english <span class="s">"$name"</span> &amp;&amp; echo latin
+</pre>
+    <p class="note">
+      <span class="en-only">The image is <code>FROM scratch</code> — a static binary and nothing else —
+        built for amd64 and arm64. Prebuilt binaries for Linux, macOS and Windows are attached to
+        every <a href="https://github.com/amiranmanesh/persian/releases">release</a>.</span>
+      <span class="fa-only">ایمیج <code>FROM scratch</code> است — یک باینری استاتیک و هیچ چیز دیگر —
+        و برای amd64 و arm64 ساخته می‌شود. فایل‌های اجرایی آمادهٔ Linux و macOS و Windows به هر
+        <a href="https://github.com/amiranmanesh/persian/releases">ریلیز</a> پیوست شده‌اند.</span>
+    </p>
   </div>
 </section>
 
