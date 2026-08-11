@@ -1,0 +1,19 @@
+# Release artifacts and the locally built CLI
+/dist/
+/persian
+
+# Test and coverage output
+coverage.out
+coverage.txt
+*.test
+*.out
+
+# Fuzzing corpus generated at run time. Inputs that reproduce a failure are
+# written under testdata/fuzz and belong in the repository; the cache does not.
+/fuzz/
+
+# Editors
+.idea/
+.vscode/
+*.swp
+.DS_Store

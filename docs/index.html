@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>persian — Persian text utilities for Go</title>
+<meta name="description" content="Zero-dependency Go package for Persian (Farsi) text: digits, normalization, currency, keyboard layouts and transliteration.">
+<meta property="og:title" content="persian — Persian text utilities for Go">
+<meta property="og:description" content="Zero-dependency Go package for Persian (Farsi) text: digits, normalization, currency, keyboard layouts and transliteration.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://amiranmanesh.github.io/persian/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%DB%B1%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #fbfaf7;
+  --bg-raised: #ffffff;
+  --bg-sunken: #f2efe9;
+  --ink: #1a1d21;
+  --ink-soft: #5b6169;
+  --ink-faint: #8b929b;
+  --line: #e2ddd4;
+  --accent: #0f7b8a;
+  --accent-soft: #e0f2f3;
+  --accent-ink: #0a5a66;
+  --warm: #b8562f;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+  --fa: "Vazirmatn", "IRANSans", "Segoe UI", Tahoma, sans-serif;
+  --radius: 10px;
+  --measure: 68ch;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101316;
+    --bg-raised: #171b1f;
+    --bg-sunken: #0b0e10;
+    --ink: #e8eaed;
+    --ink-soft: #a3abb4;
+    --ink-faint: #6d757e;
+    --line: #262c32;
+    --accent: #4ec9d8;
+    --accent-soft: #12333a;
+    --accent-ink: #7fdbe6;
+    --warm: #e08a63;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101316;
+  --bg-raised: #171b1f;
+  --bg-sunken: #0b0e10;
+  --ink: #e8eaed;
+  --ink-soft: #a3abb4;
+  --ink-faint: #6d757e;
+  --line: #262c32;
+  --accent: #4ec9d8;
+  --accent-soft: #12333a;
+  --accent-ink: #7fdbe6;
+  --warm: #e08a63;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.65 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+body.fa { font-family: var(--fa); }
+
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+a { color: var(--accent-ink); text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--accent); }
+code, kbd, pre { font-family: var(--mono); font-size: 0.92em; }
+
+/* ---------- top bar ---------- */
+header.bar {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.bar .wrap { display: flex; align-items: center; gap: 16px; height: 58px; }
+.brand { font-weight: 650; letter-spacing: -0.02em; display: flex; align-items: center; gap: 9px; }
+.brand .glyph {
+  width: 26px; height: 26px; border-radius: 7px;
+  background: var(--accent); color: var(--bg);
+  display: grid; place-items: center; font-size: 15px; font-weight: 700;
+}
+.bar nav { margin-inline-start: auto; display: flex; align-items: center; gap: 6px; }
+.bar nav a, .btn-ghost {
+  font-size: 14px; color: var(--ink-soft); padding: 6px 10px; border-radius: 7px;
+  text-decoration: none; background: none; border: 0; cursor: pointer; font-family: inherit;
+}
+.bar nav a:hover, .btn-ghost:hover { background: var(--bg-sunken); color: var(--ink); }
+.bar nav a.strong { color: var(--ink); font-weight: 550; }
+@media (max-width: 700px) { .bar nav a.hide-sm { display: none; } }
+
+/* ---------- hero ---------- */
+.hero { padding: 72px 0 56px; border-bottom: 1px solid var(--line); }
+.hero h1 {
+  font-size: clamp(38px, 7vw, 60px); line-height: 1.02; margin: 0 0 18px;
+  letter-spacing: -0.035em; font-weight: 700;
+}
+.hero h1 .dim { color: var(--ink-faint); font-weight: 400; }
+.hero .lede { font-size: clamp(17px, 2.2vw, 20px); color: var(--ink-soft); max-width: var(--measure); margin: 0 0 28px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+.chip {
+  font-size: 12.5px; padding: 4px 11px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent-ink); font-weight: 550;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.install {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--bg-sunken); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 11px 12px 11px 16px; font-family: var(--mono); font-size: 14px;
+}
+.install .prompt { color: var(--ink-faint); user-select: none; }
+.copy {
+  border: 1px solid var(--line); background: var(--bg-raised); color: var(--ink-soft);
+  border-radius: 7px; padding: 5px 10px; font: 500 12px var(--sans); cursor: pointer;
+}
+.copy:hover { color: var(--ink); border-color: var(--ink-faint); }
+.copy.ok { color: var(--accent); border-color: var(--accent); }
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 11px 17px; border-radius: var(--radius); font-size: 14.5px; font-weight: 550;
+  text-decoration: none; border: 1px solid var(--line); color: var(--ink); background: var(--bg-raised);
+}
+.btn:hover { border-color: var(--ink-faint); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+:root[data-theme="dark"] .btn.primary, :root:not([data-theme="light"]) .btn.primary { color: #06181c; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .btn.primary { color: #fff; } }
+.btn.primary:hover { filter: brightness(1.08); }
+
+/* ---------- sections ---------- */
+section { padding: 60px 0; border-bottom: 1px solid var(--line); }
+section > .wrap > h2 {
+  font-size: 13px; text-transform: uppercase; letter-spacing: 0.13em;
+  color: var(--ink-faint); font-weight: 650; margin: 0 0 10px;
+}
+.section-lede { font-size: 21px; letter-spacing: -0.02em; margin: 0 0 32px; max-width: var(--measure); font-weight: 550; }
+.section-lede + p { color: var(--ink-soft); max-width: var(--measure); margin-top: -20px; margin-bottom: 32px; }
+
+/* ---------- problem cards ---------- */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(228px, 1fr)); gap: 14px; }
+.card {
+  background: var(--bg-raised); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 18px;
+}
+.card h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+.card p { margin: 0; font-size: 14px; color: var(--ink-soft); }
+.card .demo {
+  margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line);
+  font-family: var(--mono); font-size: 13.5px; direction: ltr;
+}
+.card .demo .bad { color: var(--warm); }
+.card .demo .good { color: var(--accent-ink); }
+
+/* ---------- playground ---------- */
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.tab {
+  border: 1px solid var(--line); background: var(--bg-raised); color: var(--ink-soft);
+  padding: 7px 13px; border-radius: 999px; font: 550 13px var(--mono); cursor: pointer;
+}
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+:root[data-theme="dark"] .tab[aria-selected="true"] { color: #06181c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tab[aria-selected="true"] { color: #06181c; } }
+
+.play { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 760px) { .play { grid-template-columns: 1fr; } }
+.pane { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.pane header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 14px; border-bottom: 1px solid var(--line);
+  font: 600 11.5px var(--sans); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-faint);
+}
+.pane textarea, .pane .out {
+  width: 100%; min-height: 108px; border: 0; outline: 0; resize: vertical;
+  padding: 14px; background: transparent; color: var(--ink);
+  font: 16px/1.7 var(--mono); direction: rtl; text-align: right;
+}
+.pane .out { white-space: pre-wrap; word-break: break-word; min-height: 108px; }
+.pane .out:empty::before { content: attr(data-empty); color: var(--ink-faint); }
+.sig {
+  margin-top: 14px; padding: 12px 14px; background: var(--bg-sunken);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  font-family: var(--mono); font-size: 13.5px; color: var(--ink-soft); direction: ltr;
+  overflow-x: auto; white-space: pre;
+}
+.sig b { color: var(--ink); font-weight: 600; }
+.samples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.samples button {
+  border: 1px dashed var(--line); background: none; color: var(--ink-soft);
+  padding: 4px 10px; border-radius: 7px; font: 13px var(--mono); cursor: pointer;
+}
+.samples button:hover { border-style: solid; color: var(--ink); border-color: var(--ink-faint); }
+.note { font-size: 13px; color: var(--ink-faint); margin-top: 14px; max-width: var(--measure); }
+
+/* ---------- api ---------- */
+.api-group { margin-bottom: 26px; }
+.api-group h3 { font-size: 15px; margin: 0 0 10px; font-weight: 620; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-raised); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: start; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--ink-faint); font-weight: 650; background: var(--bg-sunken); }
+td:first-child { font-family: var(--mono); white-space: nowrap; font-size: 13.5px; }
+td.ex { font-family: var(--mono); font-size: 13.5px; color: var(--ink-soft); }
+td.ex .arrow { color: var(--ink-faint); padding: 0 5px; }
+
+/* ---------- perf ---------- */
+.bars { display: grid; gap: 12px; }
+.barrow { display: grid; grid-template-columns: 150px 1fr auto; gap: 14px; align-items: center; font-size: 14px; }
+@media (max-width: 620px) { .barrow { grid-template-columns: 110px 1fr; } .barrow .mult { grid-column: 2; justify-self: end; } }
+.barrow .name { font-family: var(--mono); font-size: 13px; }
+.track { height: 9px; background: var(--bg-sunken); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+.fill { height: 100%; background: var(--accent); border-radius: 999px; }
+.mult { font-family: var(--mono); font-size: 13px; color: var(--accent-ink); font-weight: 600; }
+
+/* ---------- code ---------- */
+pre.code {
+  background: var(--bg-sunken); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px; overflow-x: auto; margin: 0; direction: ltr; font-size: 13.5px; line-height: 1.65;
+}
+.k { color: var(--warm); }
+.s { color: var(--accent-ink); }
+.c { color: var(--ink-faint); font-style: italic; }
+
+footer { padding: 40px 0 56px; color: var(--ink-faint); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+footer a { color: var(--ink-soft); }
+
+[dir="rtl"] .install { padding: 11px 16px 11px 12px; }
+body.fa .lede, body.fa .section-lede, body.fa .card p, body.fa .note, body.fa footer { line-height: 1.9; }
+.fa-only { display: none; }
+body.fa .en-only { display: none; }
+body.fa .fa-only { display: initial; }
+body.fa .cards .fa-only, body.fa .fa-only.block { display: block; }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <span class="brand"><span class="glyph">پ</span> persian</span>
+    <nav>
+      <a href="#why" class="hide-sm"><span class="en-only">Why</span><span class="fa-only">چرا</span></a>
+      <a href="#try"><span class="en-only">Try it</span><span class="fa-only">امتحان</span></a>
+      <a href="#cli" class="hide-sm">CLI</a>
+      <a href="#api" class="hide-sm">API</a>
+      <a href="https://pkg.go.dev/github.com/amiranmanesh/persian" class="hide-sm">docs</a>
+      <a href="https://github.com/amiranmanesh/persian" class="strong">GitHub</a>
+      <button class="btn-ghost" id="lang" type="button" title="Switch language">فارسی</button>
+      <button class="btn-ghost" id="theme" type="button" title="Switch theme" aria-label="Switch theme">◐</button>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>
+      <span class="en-only">Persian text,<br><span class="dim">handled correctly.</span></span>
+      <span class="fa-only">متن فارسی،<br><span class="dim">درست پردازش‌شده.</span></span>
+    </h1>
+    <p class="lede">
+      <span class="en-only">A zero-dependency Go package for the four things that quietly break Persian
+      software: digits in three Unicode ranges, Arabic look-alike letters, invisible
+      joiners, and text typed on the wrong keyboard layout.</span>
+      <span class="fa-only">یک پکیج Go بدون هیچ وابستگی، برای چهار چیزی که بی‌سروصدا نرم‌افزار فارسی را
+      خراب می‌کند: ارقام در سه بازهٔ یونیکد، حروف همزادِ عربی، نویسه‌های نامرئی، و متنی که با
+      چیدمان اشتباه کیبورد تایپ شده.</span>
+    </p>
+    <div class="chips">
+      <span class="chip">0 dependencies</span>
+      <span class="chip">100% coverage</span>
+      <span class="chip">Go 1.22+</span>
+      <span class="chip">MIT</span>
+      <span class="chip">15 functions</span>
+    </div>
+    <div class="cta">
+      <div class="install">
+        <span class="prompt">$</span>
+        <span id="cmd">go get github.com/amiranmanesh/persian</span>
+        <button class="copy" id="copy" type="button">copy</button>
+      </div>
+      <a class="btn primary" href="#try"><span class="en-only">Try it live</span><span class="fa-only">امتحانش کن</span></a>
+      <a class="btn" href="https://pkg.go.dev/github.com/amiranmanesh/persian">pkg.go.dev</a>
+    </div>
+  </div>
+</div>
+
+<section id="why">
+  <div class="wrap">
+    <h2><span class="en-only">The problem</span><span class="fa-only">مسئله</span></h2>
+    <p class="section-lede">
+      <span class="en-only">Four ordinary-looking strings that are not equal to the string you expected.</span>
+      <span class="fa-only">چهار رشتهٔ به‌ظاهر عادی که با آن چیزی که انتظار دارید برابر نیستند.</span>
+    </p>
+    <div class="cards">
+      <div class="card">
+        <h3><span class="en-only">Three sets of digits</span><span class="fa-only">سه مجموعهٔ رقم</span></h3>
+        <p><span class="en-only">ASCII, Persian and Arabic-Indic digits look alike and arrive mixed in the same field.</span>
+           <span class="fa-only">ارقام اَسکی، فارسی و عربی شبیه هم‌اند و در یک فیلد قاطی می‌شوند.</span></p>
+        <div class="demo">"۰۹۱۲" <span class="bad">≠</span> "0912" <span class="bad">≠</span> "٠٩١٢"</div>
+      </div>
+      <div class="card">
+        <h3><span class="en-only">Arabic twins</span><span class="fa-only">همزادهای عربی</span></h3>
+        <p><span class="en-only">Arabic yeh and kaf render identically to the Persian ones in most fonts.</span>
+           <span class="fa-only">«ي» و «ك» عربی در بیشتر فونت‌ها دقیقاً مثل فارسی دیده می‌شوند.</span></p>
+        <div class="demo" dir="rtl">"علي" <span class="bad">≠</span> "علی"</div>
+      </div>
+      <div class="card">
+        <h3><span class="en-only">Invisible joiners</span><span class="fa-only">نویسه‌های نامرئی</span></h3>
+        <p><span class="en-only">A zero-width non-joiner inside a word is a real code point your index will store.</span>
+           <span class="fa-only">نیم‌فاصلهٔ وسط کلمه یک کدپوینت واقعی است که در ایندکس ذخیره می‌شود.</span></p>
+        <div class="demo" dir="rtl">"می‌روم" <span class="bad">≠</span> "می روم"</div>
+      </div>
+      <div class="card">
+        <h3><span class="en-only">Wrong layout</span><span class="fa-only">چیدمان اشتباه</span></h3>
+        <p><span class="en-only">Users type a whole sentence before noticing the keyboard was in the other language.</span>
+           <span class="fa-only">کاربر یک جملهٔ کامل تایپ می‌کند و بعد می‌فهمد کیبورد روی زبان دیگری بوده.</span></p>
+        <div class="demo">"sghl" <span class="good">→</span> <span dir="rtl">"سلام"</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="try">
+  <div class="wrap">
+    <h2><span class="en-only">Playground</span><span class="fa-only">آزمایشگاه</span></h2>
+    <p class="section-lede">
+      <span class="en-only">Type Persian and watch each function work.</span>
+      <span class="fa-only">فارسی تایپ کنید و کار هر تابع را ببینید.</span>
+    </p>
+
+    <div class="tabs" role="tablist" id="tabs"></div>
+
+    <div class="play">
+      <div class="pane">
+        <header><span class="en-only">input</span><span class="fa-only">ورودی</span></header>
+        <textarea id="in" spellcheck="false"></textarea>
+      </div>
+      <div class="pane">
+        <header><span id="outname">output</span></header>
+        <div class="out" id="out" data-empty="…"></div>
+      </div>
+    </div>
+
+    <div class="sig" id="sig"></div>
+    <div class="samples" id="samples"></div>
+    <p class="note">
+      <span class="en-only">This page reimplements the same tables in JavaScript so the demo runs offline.
+      The Go package is the source of truth; if the two ever disagree, the Go tests win.</span>
+      <span class="fa-only">این صفحه همان جدول‌ها را در جاوااسکریپت پیاده کرده تا دمو آفلاین کار کند.
+      مرجع اصلی، خودِ پکیج Go است؛ اگر جایی این دو فرق داشتند، تست‌های Go درست‌اند.</span>
+    </p>
+  </div>
+</section>
+
+<section id="use">
+  <div class="wrap">
+    <h2><span class="en-only">In practice</span><span class="fa-only">در عمل</span></h2>
+    <p class="section-lede">
+      <span class="en-only">Store what the user wrote. Search what everyone means.</span>
+      <span class="fa-only">آنچه کاربر نوشته را ذخیره کنید، آنچه همه منظور دارند را جست‌وجو کنید.</span>
+    </p>
+<pre class="code"><span class="k">import</span> <span class="s">"github.com/amiranmanesh/persian"</span>
+
+<span class="c">// FixArabic preserves meaning — run it on text you are about to store.</span>
+article.Title = persian.FixArabic(input)
+
+<span class="c">// Normalize loses information on purpose — run it on the key you search by.</span>
+article.SearchTitle = persian.Normalize(input)
+
+<span class="c">// Both spellings of the same name now find the same record.</span>
+persian.Normalize(<span class="s">"علي‌رضا"</span>) == persian.Normalize(<span class="s">"علی رضا"</span>) <span class="c">// true</span>
+
+<span class="c">// Money, in Persian digits with Persian grouping.</span>
+persian.Toman(<span class="s">"1234567"</span>) <span class="c">// "۱،۲۳۴،۵۶۷ تومان"</span>
+</pre>
+  </div>
+</section>
+
+<section id="cli">
+  <div class="wrap">
+    <h2><span class="en-only">Command line</span><span class="fa-only">خط فرمان</span></h2>
+    <p class="section-lede">
+      <span class="en-only">The same transformations as a filter.</span>
+      <span class="fa-only">همان تبدیل‌ها، به‌صورت یک فیلتر.</span>
+    </p>
+<pre class="code"><span class="c"># Install it, or run it without installing anything.</span>
+go install github.com/amiranmanesh/persian/cmd/persian@latest
+docker run --rm ghcr.io/amiranmanesh/persian normalize <span class="s">"علي كريم"</span>
+
+<span class="c"># Twelve commands. Text comes from the arguments, or from stdin.</span>
+persian normalize <span class="s">"مقالهٔ علي كريم"</span>       <span class="c"># مقاله علی کریم</span>
+persian currency -unit toman 1234567   <span class="c"># ۱،۲۳۴،۵۶۷ تومان</span>
+persian key-to-persian sghl o,fd       <span class="c"># سلام خوبی</span>
+cat names.txt | persian normalize &gt; keys.txt
+
+<span class="c"># is-english exits 1 when the answer is no, so a shell can branch on it.</span>
+persian is-english <span class="s">"$name"</span> &amp;&amp; echo latin
+</pre>
+    <p class="note">
+      <span class="en-only">The image is <code>FROM scratch</code> — a static binary and nothing else —
+        built for amd64 and arm64. Prebuilt binaries for Linux, macOS and Windows are attached to
+        every <a href="https://github.com/amiranmanesh/persian/releases">release</a>.</span>
+      <span class="fa-only">ایمیج <code>FROM scratch</code> است — یک باینری استاتیک و هیچ چیز دیگر —
+        و برای amd64 و arm64 ساخته می‌شود. فایل‌های اجرایی آمادهٔ Linux و macOS و Windows به هر
+        <a href="https://github.com/amiranmanesh/persian/releases">ریلیز</a> پیوست شده‌اند.</span>
+    </p>
+  </div>
+</section>
+
+<section id="api">
+  <div class="wrap">
+    <h2>API</h2>
+    <p class="section-lede">
+      <span class="en-only">Fifteen functions, every one a pure function of its input.</span>
+      <span class="fa-only">پانزده تابع، هر کدام تابعی خالص از ورودی‌اش.</span>
+    </p>
+    <div id="apitables"></div>
+    <p class="note">
+      <span class="en-only">Full reference with runnable examples on
+        <a href="https://pkg.go.dev/github.com/amiranmanesh/persian">pkg.go.dev</a>.</span>
+      <span class="fa-only">مرجع کامل به همراه مثال‌های اجرایی در
+        <a href="https://pkg.go.dev/github.com/amiranmanesh/persian">pkg.go.dev</a>.</span>
+    </p>
+  </div>
+</section>
+
+<section id="perf">
+  <div class="wrap">
+    <h2><span class="en-only">Performance</span><span class="fa-only">کارایی</span></h2>
+    <p class="section-lede">
+      <span class="en-only">Every replacement table is built once at package load, not on every call.</span>
+      <span class="fa-only">هر جدول جایگزینی یک‌بار هنگام بارگذاری پکیج ساخته می‌شود، نه در هر فراخوانی.</span>
+    </p>
+    <div class="bars" id="bars"></div>
+    <p class="note">
+      <span class="en-only">Nanoseconds per operation against v1.2, Apple M-series. Shorter is better;
+        the number on the right is the speedup. Reproduce with <code>make bench</code>.</span>
+      <span class="fa-only">نانوثانیه بر هر عملیات در مقایسه با نسخهٔ ۱.۲، روی Apple M. کوتاه‌تر بهتر است؛
+        عدد سمت چپ نسبت سرعت است. با <code>make bench</code> تکرارش کنید.</span>
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>MIT</span>
+    <a href="https://github.com/amiranmanesh/persian">GitHub</a>
+    <a href="https://pkg.go.dev/github.com/amiranmanesh/persian">pkg.go.dev</a>
+    <a href="https://github.com/amiranmanesh/persian/blob/master/CHANGELOG.md">Changelog</a>
+    <a href="https://github.com/amiranmanesh/persian/wiki">Wiki</a>
+    <span style="margin-inline-start:auto">
+      <span class="en-only">Continues <a href="https://github.com/mavihq/persian">mavihq/persian</a>.</span>
+      <span class="fa-only">ادامهٔ <a href="https://github.com/mavihq/persian">mavihq/persian</a>.</span>
+    </span>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+/* ------------------------------------------------------------------ *
+ * A JavaScript port of the package's tables, kept deliberately close
+ * to the Go source so the demo and the library agree.
+ * ------------------------------------------------------------------ */
+
+const EN_DIGITS = "0123456789";
+const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+const ZWNJ = "‌", ZWJ = "‍";
+const SEP = "،"; // Arabic comma
+
+const zip = (from, to) => {
+  const m = new Map();
+  [...from].forEach((ch, i) => m.set(ch, [...to][i]));
+  return m;
+};
+const merge = (...maps) => new Map(maps.flatMap(m => [...m]));
+const mapChars = (text, table) => [...text].map(ch => table.get(ch) ?? ch).join("");
+const keep = (text, ok) => [...text].filter(ok).join("");
+
+const TO_FA = zip(EN_DIGITS, FA_DIGITS);
+const TO_EN = merge(zip(FA_DIGITS, EN_DIGITS), zip(AR_DIGITS, EN_DIGITS));
+
+const isEnDigit = c => c >= "0" && c <= "9";
+const isFaDigit = c => c >= "۰" && c <= "۹";
+const inArabicBlock = c => c >= "؀" && c <= "ۿ";
+
+const KEYBOARD = [
+  ["q","ض"],["w","ص"],["e","ث"],["r","ق"],["t","ف"],
+  ["y","غ"],["u","ع"],["i","ه"],["o","خ"],["p","ح"],
+  ["[","ج"],["]","چ"],
+  ["a","ش"],["s","س"],["d","ی"],["f","ب"],["g","ل"],
+  ["h","ا"],["j","ت"],["k","ن"],["l","م"],[";","ک"],["'","گ"],
+  ["z","ظ"],["x","ط"],["c","ز"],["v","ر"],["b","ذ"],
+  ["n","د"],["m","پ"],[",","و"],
+  ["?","؟"],
+];
+const TO_FA_KEY = new Map(KEYBOARD);
+const TO_EN_KEY = new Map(KEYBOARD.map(([a, b]) => [b, a]));
+
+const ARABIC_TO_PERSIAN = new Map([
+  ["ي", "ی"], // Arabic yeh
+  ["ى", "ی"], // alef maksura
+  ["ك", "ک"], // Arabic kaf
+]);
+const NORMALIZE_EXTRA = new Map([
+  [ZWJ, " "], [ZWNJ, " "],
+  ["ٱ", "ا"], // alef wasla
+  ["آ", "ا"], // alef with madda
+  ["أ", "ا"], // alef with hamza above
+  ["ء", "ا"], // hamza
+  ["ئ", "ی"], // yeh with hamza above
+  ["ة", "ه"], // teh marbuta
+]);
+const NORMALIZE = merge(ARABIC_TO_PERSIAN, NORMALIZE_EXTRA);
+
+const isHarakat = c => {
+  const n = c.codePointAt(0);
+  return (n >= 0x064B && n <= 0x0652) || n === 0x0670 || n === 0x0640;
+};
+/* Madda and hamza change the letter they sit on, so only Normalize drops them. */
+const isCombiningMadda = c => {
+  const n = c.codePointAt(0);
+  return n >= 0x0653 && n <= 0x0655;
+};
+const stripHarakat = t => keep(t, c => !isHarakat(c));
+const stripMarks = t => keep(t, c => !isHarakat(c) && !isCombiningMadda(c));
+
+const P = {
+  ToPersianDigits: t => mapChars(t, TO_FA),
+  ToEnglishDigits: t => mapChars(t, TO_EN),
+  OnlyEnglishNumbers: t => keep(t, c => isEnDigit(c) || c === "."),
+  OnlyPersianNumbers: t => keep(t, c => isFaDigit(c) || c === "."),
+  OnlyNumbers: t => keep(t, c => isEnDigit(c) || isFaDigit(c) || c === "."),
+  OnlyPersianAlpha: t => keep(t, c => inArabicBlock(c) || c === "."),
+  FixArabic: t => mapChars(stripHarakat(t), ARABIC_TO_PERSIAN),
+  Normalize: t => mapChars(stripMarks(t), NORMALIZE),
+  SwitchToPersianKey: t => mapChars(t, TO_FA_KEY),
+  SwitchToEnglishKey: t => mapChars(t, TO_EN_KEY),
+  Reverse: t => [...t].reverse().join(""),
+  CheckIsEnglish: t => [...t].every(c => /[a-zA-Z]/.test(c)),
+  Currency(amount) {
+    const d = [...P.OnlyNumbers(amount)];
+    if (!d.length) return "";
+    let out = "";
+    d.forEach((c, i) => {
+      if (i > 0 && (d.length - i) % 3 === 0) out += SEP;
+      out += c;
+    });
+    return P.ToPersianDigits(out);
+  },
+  Toman: a => P.Currency(a) + " تومان",
+  Rial: a => P.Currency(a) + " ﷼",
+};
+
+/* Finglish: consonant, then the vowel the letter becomes on a vowel slot. */
+const FINGLISH = new Map(Object.entries({
+  "ا": ["a","a"], "آ": ["a","a"], "ئ": ["a",""], "ء": ["a",""],
+  "ب": ["b",""], "پ": ["p",""], "ت": ["t",""], "ث": ["s",""],
+  "ج": ["j",""], "چ": ["ch",""], "ح": ["h",""], "خ": ["kh",""],
+  "د": ["d",""], "ذ": ["z",""], "ر": ["r",""], "ز": ["z",""],
+  "ژ": ["zh",""], "س": ["s",""], "ش": ["sh",""], "ص": ["s",""],
+  "ض": ["z",""], "ط": ["t",""], "ظ": ["z",""], "ع": ["","a"],
+  "غ": ["gh",""], "ف": ["f",""], "ق": ["gh",""], "ک": ["k",""],
+  "گ": ["g",""], "ل": ["l",""], "م": ["m",""], "ن": ["n",""],
+  "و": ["v","o"], "ه": ["h",""], "ی": ["y","i"], "ي": ["y","i"],
+}));
+
+P.Finglish = function (text) {
+  const runes = [...text];
+  let out = "", state = 0;
+  for (let i = 0; i < runes.length; i++) {
+    const r = runes[i];
+    if (r === " ") out += " ";
+    const s = FINGLISH.get(r);
+    if (!s) continue;
+    const [cons, vowel] = s;
+    if (state === 0) { out += cons; state = 1; }
+    else if (state === 1) {
+      if (vowel) out += vowel; else { out += "a"; i--; }
+      state = 2;
+    } else if (state === 2) { out += cons; state = 3; }
+    else if (vowel) { out += vowel; state = 2; }
+    else { out += cons; state++; }
+  }
+  return out.replaceAll("aa", "a").replaceAll("ao", "o").replaceAll("ae", "e");
+};
+
+/* ------------------------------------------------------------------ *
+ * Playground
+ * ------------------------------------------------------------------ */
+
+const DEMOS = [
+  { fn: "Normalize", sig: "func Normalize(text string) string",
+    sample: "متن نا" + ZWNJ + "نرمال عربي و فارسی",
+    more: ["علي" + ZWNJ + "رضا", "مقالهٔ من", "فاطمة", "سَلامِ گَرم"] },
+  { fn: "FixArabic", sig: "func FixArabic(text string) string",
+    sample: "علي كريم", more: ["مصطفى", "كتاب"] },
+  { fn: "ToEnglishDigits", sig: "func ToEnglishDigits(text string) string",
+    sample: "۰۹۱۲٣٤٥٦٧٨٩", more: ["۱۲۳salam۴۵۶"] },
+  { fn: "ToPersianDigits", sig: "func ToPersianDigits(text string) string",
+    sample: "123salam456", more: ["1402"] },
+  { fn: "Toman", sig: "func Toman(amount string) string",
+    sample: "1234567", more: ["1,234,567", "مبلغ ۱۲۳۴۵۶۷ ریال"] },
+  { fn: "SwitchToPersianKey", sig: "func SwitchToPersianKey(text string) string",
+    sample: "sghl o,fd ? o,fl llk,k", more: ["fvkhli k,dsd"] },
+  { fn: "SwitchToEnglishKey", sig: "func SwitchToEnglishKey(text string) string",
+    sample: "اثغ صاشفس عح ؟", more: [] },
+  { fn: "Finglish", sig: "func Finglish(text string) string",
+    sample: "سلام دنیا", more: ["امیر", "تهران", "برنامه نویسی"] },
+  { fn: "OnlyPersianAlpha", sig: "func OnlyPersianAlpha(text string) string",
+    sample: "123456شاهینshaahin", more: [] },
+];
+
+const $ = id => document.getElementById(id);
+let active = 0;
+
+function renderTabs() {
+  $("tabs").innerHTML = DEMOS.map((d, i) =>
+    `<button class="tab" role="tab" data-i="${i}" aria-selected="${i === active}">${d.fn}</button>`).join("");
+  $("tabs").querySelectorAll(".tab").forEach(b =>
+    b.addEventListener("click", () => select(+b.dataset.i)));
+}
+
+function select(i) {
+  active = i;
+  const d = DEMOS[i];
+  $("tabs").querySelectorAll(".tab").forEach(b =>
+    b.setAttribute("aria-selected", String(+b.dataset.i === i)));
+  $("outname").textContent = d.fn;
+  $("in").value = d.sample;
+  $("sig").innerHTML = "<b>" + d.sig + "</b>";
+  $("samples").innerHTML = [d.sample, ...d.more]
+    .map(s => `<button type="button" data-s="${encodeURIComponent(s)}">${s || "∅"}</button>`).join("");
+  $("samples").querySelectorAll("button").forEach(b =>
+    b.addEventListener("click", () => { $("in").value = decodeURIComponent(b.dataset.s); run(); }));
+  run();
+}
+
+function run() {
+  const d = DEMOS[active];
+  const value = P[d.fn]($("in").value);
+  const out = $("out");
+  out.textContent = typeof value === "boolean" ? String(value) : value;
+  const latin = /^[\x00-\x7F\s]*$/.test(out.textContent);
+  out.style.direction = latin ? "ltr" : "rtl";
+  out.style.textAlign = latin ? "left" : "right";
+}
+
+$("in").addEventListener("input", run);
+
+/* ------------------------------------------------------------------ *
+ * API tables and benchmark bars
+ * ------------------------------------------------------------------ */
+
+const API = [
+  { title: { en: "Digits", fa: "ارقام" }, rows: [
+    ["ToPersianDigits(string) string", { en: "ASCII digits to Persian", fa: "رقم انگلیسی به فارسی" }, '"123salam456"', '"۱۲۳salam۴۵۶"'],
+    ["ToPersianDigitsFromInt(int) string", { en: "Format an integer in Persian digits", fa: "قالب‌بندی عدد صحیح" }, "1402", '"۱۴۰۲"'],
+    ["ToEnglishDigits(string) string", { en: "Persian and Arabic-Indic digits to ASCII", fa: "رقم فارسی و عربی به انگلیسی" }, '"۱۲۳salam"', '"123salam"'],
+    ["OnlyEnglishNumbers(string) string", { en: "Keep ASCII digits and .", fa: "فقط رقم انگلیسی و ." }, '"a1ب۲"', '"1"'],
+    ["OnlyPersianNumbers(string) string", { en: "Keep Persian digits and .", fa: "فقط رقم فارسی و ." }, '"a1ب۲"', '"۲"'],
+    ["OnlyNumbers(string) string", { en: "Keep both digit sets and .", fa: "هر دو مجموعهٔ رقم و ." }, '"a1ب۲"', '"1۲"'],
+    ["OnlyPersianAlpha(string) string", { en: "Keep the Arabic Unicode block and .", fa: "فقط بازهٔ یونیکد عربی" }, '"123شاهینhi"', '"شاهین"'],
+  ]},
+  { title: { en: "Normalization", fa: "یکسان‌سازی" }, rows: [
+    ["FixArabic(string) string", { en: "Arabic letters to Persian, strips vocalization marks", fa: "حرف عربی به فارسی، حذف اِعراب" }, '"علي كريم"', '"علی کریم"'],
+    ["Normalize(string) string", { en: "Also folds alef, hamza, teh marbuta and joiners", fa: "علاوه بر آن، الف و همزه و نیم‌فاصله" }, '"می' + ZWNJ + 'روم"', '"می روم"'],
+  ]},
+  { title: { en: "Currency", fa: "مبلغ" }, rows: [
+    ["Currency(string) string", { en: "Group digits in threes, Persian digits", fa: "سه‌رقم سه‌رقم" }, '"1234567"', '"۱،۲۳۴،۵۶۷"'],
+    ["Toman(string) string", { en: "Currency plus the Toman unit", fa: "به‌علاوهٔ تومان" }, '"1234567"', '"۱،۲۳۴،۵۶۷ تومان"'],
+    ["Rial(string) string", { en: "Currency plus the Rial sign", fa: "به‌علاوهٔ نشان ریال" }, '"1234567"', '"۱،۲۳۴،۵۶۷ ﷼"'],
+  ]},
+  { title: { en: "Keyboard and transliteration", fa: "کیبورد و آوانویسی" }, rows: [
+    ["SwitchToPersianKey(string) string", { en: "Re-read text as if typed on a Persian layout", fa: "خواندن متن با چیدمان فارسی" }, '"sghl"', '"سلام"'],
+    ["SwitchToEnglishKey(string) string", { en: "The inverse", fa: "عکس همان" }, '"اثغ"', '"hey"'],
+    ["Finglish(string) string", { en: "Romanize Persian", fa: "فینگلیش‌کردن" }, '"سلام"', '"salam"'],
+  ]},
+  { title: { en: "Text helpers", fa: "توابع کمکی" }, rows: [
+    ["Reverse(string) string", { en: "Reverse a string by runes", fa: "برعکس‌کردن بر اساس rune" }, '"سلام"', '"مالس"'],
+    ["CheckIsEnglish(string) bool", { en: "Only ASCII letters?", fa: "فقط حروف اَسکی؟" }, '"ali"', "true"],
+  ]},
+];
+
+const BENCH = [
+  ["ToPersianDigits", 1003, 259, "3.9×"],
+  ["OnlyNumbers", 2450, 357, "6.9×"],
+  ["Normalize", 1796, 665, "2.7×"],
+  ["Currency", 1870, 184, "10×"],
+  ["Finglish", 2115, 413, "5.1×"],
+];
+
+function renderStatic() {
+  $("apitables").innerHTML = API.map(g => `
+    <div class="api-group">
+      <h3><span class="en-only">${g.title.en}</span><span class="fa-only">${g.title.fa}</span></h3>
+      <div class="tablewrap"><table>
+        <thead><tr>
+          <th><span class="en-only">Function</span><span class="fa-only">تابع</span></th>
+          <th><span class="en-only">Does</span><span class="fa-only">کار</span></th>
+          <th><span class="en-only">Example</span><span class="fa-only">مثال</span></th>
+        </tr></thead>
+        <tbody>${g.rows.map(([sig, does, a, b]) => `<tr>
+          <td>${sig}</td>
+          <td><span class="en-only">${does.en}</span><span class="fa-only">${does.fa}</span></td>
+          <td class="ex">${a}<span class="arrow">→</span>${b}</td>
+        </tr>`).join("")}</tbody>
+      </table></div>
+    </div>`).join("");
+
+  const max = Math.max(...BENCH.map(b => b[1]));
+  $("bars").innerHTML = BENCH.map(([name, before, after, mult]) => `
+    <div class="barrow">
+      <span class="name">${name}</span>
+      <span>
+        <span class="track" style="display:block;margin-bottom:5px"><span class="fill" style="width:${(before / max * 100).toFixed(1)}%;opacity:.32"></span></span>
+        <span class="track" style="display:block"><span class="fill" style="width:${(after / max * 100).toFixed(1)}%"></span></span>
+      </span>
+      <span class="mult">${mult}</span>
+    </div>`).join("");
+}
+
+/* ------------------------------------------------------------------ *
+ * Language and theme
+ * ------------------------------------------------------------------ */
+
+function setLang(fa) {
+  document.body.classList.toggle("fa", fa);
+  document.documentElement.lang = fa ? "fa" : "en";
+  document.documentElement.dir = fa ? "rtl" : "ltr";
+  $("lang").textContent = fa ? "English" : "فارسی";
+  try { localStorage.setItem("lang", fa ? "fa" : "en"); } catch {}
+}
+$("lang").addEventListener("click", () => setLang(!document.body.classList.contains("fa")));
+
+function setTheme(t) {
+  if (t) document.documentElement.setAttribute("data-theme", t);
+  else document.documentElement.removeAttribute("data-theme");
+  try { t ? localStorage.setItem("theme", t) : localStorage.removeItem("theme"); } catch {}
+}
+$("theme").addEventListener("click", () => {
+  const now = document.documentElement.getAttribute("data-theme");
+  const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
+  setTheme(now ? (now === "dark" ? "light" : null) : (prefersDark ? "light" : "dark"));
+});
+
+$("copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("cmd").textContent);
+    $("copy").textContent = "copied";
+    $("copy").classList.add("ok");
+    setTimeout(() => { $("copy").textContent = "copy"; $("copy").classList.remove("ok"); }, 1600);
+  } catch {}
+});
+
+try {
+  const t = localStorage.getItem("theme");
+  if (t) setTheme(t);
+  setLang(localStorage.getItem("lang") === "fa" ||
+          (localStorage.getItem("lang") === null && navigator.language.startsWith("fa")));
+} catch { setLang(false); }
+
+renderStatic();
+renderTabs();
+select(0);
+</script>
+</body>
+</html>

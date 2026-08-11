@@ -1,0 +1,160 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Windows runners default to PowerShell, which splits `-coverprofile=coverage.out`
+# into two arguments and hands `.out` to go test as a package name. Bash ships on
+# every runner, so use it everywhere and keep one set of shell semantics.
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (go ${{ matrix.go }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        go: ["1.22", "1.23", "1.24", "1.25", "1.26"]
+        include:
+          # The package is pure Go, so one recent toolchain is enough to prove
+          # it behaves the same on the other platforms.
+          - os: macos-latest
+            go: "1.26"
+          - os: windows-latest
+            go: "1.26"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: ${{ matrix.go }}
+          check-latest: true
+
+      - name: Build
+        run: go build ./...
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test -race -shuffle=on -coverprofile=coverage.out -covermode=atomic ./...
+
+      - name: Report coverage
+        if: matrix.os == 'ubuntu-latest' && matrix.go == '1.26'
+        run: |
+          go tool cover -func=coverage.out | tee coverage.txt
+          {
+            echo '### Coverage'
+            echo '```'
+            tail -n 1 coverage.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+
+      - name: Check formatting
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "These files need gofmt:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.12.2
+
+      - name: Check that go.mod is tidy
+        run: |
+          go mod tidy
+          git diff --exit-code -- go.mod go.sum
+
+  fuzz:
+    name: fuzz
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+
+      # A short smoke run on every push. It is not looking for deep bugs; it is
+      # there to catch a change that breaks an invariant right away.
+      #
+      # -fuzz takes one package at a time, so each package that has targets is
+      # fuzzed on its own rather than passing ./... to the whole loop.
+      - name: Fuzz each target for 20s
+        run: |
+          for pkg in $(go list ./...); do
+            for target in $(go test -list 'Fuzz.*' "$pkg" | grep '^Fuzz' || true); do
+              echo "::group::$pkg $target"
+              go test -run '^$' -fuzz "^${target}$" -fuzztime=20s "$pkg"
+              echo "::endgroup::"
+            done
+          done
+
+  container:
+    name: container image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v3
+
+      # Built but not pushed: the release workflow is the only thing that
+      # publishes. This is here so a broken Dockerfile fails on the pull
+      # request rather than on the tag, where it cannot be undone.
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: persian:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke-test the image
+        run: |
+          got=$(docker run --rm persian:ci normalize "علي‌رضا")
+          want="علی رضا"
+          if [ "$got" != "$want" ]; then
+            echo "image returned '$got', want '$want'"
+            exit 1
+          fi
+          echo "1402" | docker run --rm -i persian:ci to-persian
+
+  vulncheck:
+    name: govulncheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+
+      - name: Run govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
