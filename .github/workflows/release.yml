@@ -1,0 +1,46 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: publish ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+
+      # A tag is permanent once the module proxy has seen it, so the gate runs
+      # before anything is published.
+      - name: Test
+        run: go test -race ./...
+
+      - name: Create the GitHub release
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          body: |
+            ```sh
+            go get github.com/amiranmanesh/persian@${{ github.ref_name }}
+            ```
+
+      # Fetching the new version through the public proxy is what makes it show
+      # up on pkg.go.dev, instead of waiting for the next crawl.
+      - name: Publish to the Go module proxy
+        env:
+          GOPROXY: https://proxy.golang.org
+          GOFLAGS: -mod=mod
+        run: |
+          cd "$(mktemp -d)"
+          go mod init tmp
+          go get "github.com/amiranmanesh/persian@${GITHUB_REF_NAME}"
