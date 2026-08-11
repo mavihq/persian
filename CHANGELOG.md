@@ -46,6 +46,12 @@ by name.
   returned `"بِ"`, and normalizing that again returned `"ب"`. Code that
   normalized once at write time and again at query time could fail to match its
   own records.
+- **`Normalize` also drops the standalone madda and hamza marks**
+  (`U+0653`..`U+0655`), so `"مقالهٔ من"` normalizes to `"مقاله من"` and matches
+  a search for `"مقاله من"`. It already folded every precomposed form of those
+  letters — `آ`, `أ`, `ٱ`, `ء`, `ئ` — so leaving the combining marks in place
+  meant the ezafe kept a word from matching itself. `FixArabic` keeps them:
+  they change which letter is written, and `FixArabic` preserves meaning.
 - The package is split into `digits.go`, `normalize.go`, `currency.go`,
   `keyboard.go`, `finglish.go` and `text.go`, with a package overview in
   `doc.go`. No exported names moved.

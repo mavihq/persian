@@ -495,7 +495,13 @@ const isHarakat = c => {
   const n = c.codePointAt(0);
   return (n >= 0x064B && n <= 0x0652) || n === 0x0670 || n === 0x0640;
 };
+/* Madda and hamza change the letter they sit on, so only Normalize drops them. */
+const isCombiningMadda = c => {
+  const n = c.codePointAt(0);
+  return n >= 0x0653 && n <= 0x0655;
+};
 const stripHarakat = t => keep(t, c => !isHarakat(c));
+const stripMarks = t => keep(t, c => !isHarakat(c) && !isCombiningMadda(c));
 
 const P = {
   ToPersianDigits: t => mapChars(t, TO_FA),
@@ -505,7 +511,7 @@ const P = {
   OnlyNumbers: t => keep(t, c => isEnDigit(c) || isFaDigit(c) || c === "."),
   OnlyPersianAlpha: t => keep(t, c => inArabicBlock(c) || c === "."),
   FixArabic: t => mapChars(stripHarakat(t), ARABIC_TO_PERSIAN),
-  Normalize: t => mapChars(stripHarakat(t), NORMALIZE),
+  Normalize: t => mapChars(stripMarks(t), NORMALIZE),
   SwitchToPersianKey: t => mapChars(t, TO_FA_KEY),
   SwitchToEnglishKey: t => mapChars(t, TO_EN_KEY),
   Reverse: t => [...t].reverse().join(""),
@@ -564,7 +570,7 @@ P.Finglish = function (text) {
 const DEMOS = [
   { fn: "Normalize", sig: "func Normalize(text string) string",
     sample: "متن نا" + ZWNJ + "نرمال عربي و فارسی",
-    more: ["علي" + ZWNJ + "رضا", "فاطمة", "سَلامِ گَرم"] },
+    more: ["علي" + ZWNJ + "رضا", "مقالهٔ من", "فاطمة", "سَلامِ گَرم"] },
   { fn: "FixArabic", sig: "func FixArabic(text string) string",
     sample: "علي كريم", more: ["مصطفى", "كتاب"] },
   { fn: "ToEnglishDigits", sig: "func ToEnglishDigits(text string) string",

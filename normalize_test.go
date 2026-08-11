@@ -40,6 +40,7 @@ func TestNormalize(t *testing.T) {
 		"zwnj to space":  {"می\u200Cروم", "می روم"},
 		"strips harakat": {"سَلامِ گَرم", "سلام گرم"},
 		"repeated mark":  {"بِِ", "ب"},
+		"ezafe hamza":    {"مقالهٔ من", "مقاله من"},
 		"empty":          {"", ""},
 	}
 
@@ -68,6 +69,21 @@ func TestIsHarakat(t *testing.T) {
 	for name, r := range marks {
 		if !isHarakat(r) {
 			t.Errorf("isHarakat(%s, U+%04X) = false, want true", name, r)
+		}
+	}
+
+	// The marks that change letter identity are not harakat: FixArabic keeps
+	// them, and only Normalize drops them.
+	for name, r := range map[string]rune{
+		"madda above": 0x0653,
+		"hamza above": 0x0654,
+		"hamza below": 0x0655,
+	} {
+		if isHarakat(r) {
+			t.Errorf("isHarakat(%s, U+%04X) = true, want false", name, r)
+		}
+		if !isCombiningMadda(r) {
+			t.Errorf("isCombiningMadda(%s, U+%04X) = false, want true", name, r)
 		}
 	}
 

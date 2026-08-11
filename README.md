@@ -96,7 +96,7 @@ identical, and both end up in Persian input.
 | Function | Does | Example |
 | --- | --- | --- |
 | `FixArabic(string) string` | Arabic letters to Persian, strips vocalization marks | `"علي كريم"` → `"علی کریم"` |
-| `Normalize(string) string` | Everything `FixArabic` does, plus folds alef and hamza variants, teh marbuta, and zero-width joiners | `"می‌روم"` → `"می روم"` |
+| `Normalize(string) string` | Everything `FixArabic` does, plus folds alef and hamza variants, teh marbuta, standalone hamza marks, and zero-width joiners | `"مقالهٔ می‌روم"` → `"مقاله می روم"` |
 
 **Which one do you want?** `FixArabic` preserves meaning — run it on text you are
 about to store. `Normalize` loses information on purpose so that text can be
