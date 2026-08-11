@@ -1,81 +1,104 @@
 package persian
 
-import (
-	"testing"
-
-	"github.com/stretchr/testify/assert"
-)
+import "testing"
 
 func Test_toPersianDigits(t *testing.T) {
 	str := "123salam456"
-	assert.Equal(t, "۱۲۳salam۴۵۶", ToPersianDigits(str))
+	if got, want := ToPersianDigits(str), "۱۲۳salam۴۵۶"; got != want {
+		t.Errorf("ToPersianDigits(%q) = %q, want %q", str, got, want)
+	}
 }
 
 func Test_toPersianDigitsFromInt(t *testing.T) {
 	value := 123
-	assert.Equal(t, "۱۲۳", ToPersianDigitsFromInt(value))
+	if got, want := ToPersianDigitsFromInt(value), "۱۲۳"; got != want {
+		t.Errorf("ToPersianDigitsFromInt(%d) = %q, want %q", value, got, want)
+	}
 }
 
 func Test_toEnglishDigits(t *testing.T) {
 	str := "۱۲۳salam۴۵۶"
-	assert.Equal(t, "123salam456", ToEnglishDigits(str))
+	if got, want := ToEnglishDigits(str), "123salam456"; got != want {
+		t.Errorf("ToEnglishDigits(%q) = %q, want %q", str, got, want)
+	}
 }
 
 func Test_onlyEnglishNumbers(t *testing.T) {
 	value := "salam123hello456۱۲۳سلام۴۵۶"
-	assert.Equal(t, "123456", OnlyEnglishNumbers(value))
+	if got, want := OnlyEnglishNumbers(value), "123456"; got != want {
+		t.Errorf("OnlyEnglishNumbers(%q) = %q, want %q", value, got, want)
+	}
 }
 
 func Test_onlyPersianNumbers(t *testing.T) {
 	value := "salam123hello456۱۲۳سلام۴۵۶"
-	assert.Equal(t, "۱۲۳۴۵۶", OnlyPersianNumbers(value))
+	if got, want := OnlyPersianNumbers(value), "۱۲۳۴۵۶"; got != want {
+		t.Errorf("OnlyPersianNumbers(%q) = %q, want %q", value, got, want)
+	}
 }
 
 func Test_switchToPersianKey(t *testing.T) {
 	value := "sghl o,fd ? o,fl llk,k"
-	assert.Equal(t, "سلام خوبی ؟ خوبم ممنون", SwitchToPersianKey(value))
+	if got, want := SwitchToPersianKey(value), "سلام خوبی ؟ خوبم ممنون"; got != want {
+		t.Errorf("SwitchToPersianKey(%q) = %q, want %q", value, got, want)
+	}
 }
 
 func Test_switchToEnglishKey(t *testing.T) {
 	value := "اثغ صاشفس عح ؟"
-	assert.Equal(t, "hey whats up ?", SwitchToEnglishKey(value))
+	if got, want := SwitchToEnglishKey(value), "hey whats up ?"; got != want {
+		t.Errorf("SwitchToEnglishKey(%q) = %q, want %q", value, got, want)
+	}
 }
 
 func Test_Currency(t *testing.T) {
 	value := "123۴۵۶7"
-	assert.Equal(t, "۱،۲۳۴،۵۶۷", Currency(value))
+	if got, want := Currency(value), "۱،۲۳۴،۵۶۷"; got != want {
+		t.Errorf("Currency(%q) = %q, want %q", value, got, want)
+	}
 }
 
 func Test_toman(t *testing.T) {
 	value := "123۴۵۶7"
-	assert.Equal(t, "۱،۲۳۴،۵۶۷ تومان", Toman(value))
+	if got, want := Toman(value), "۱،۲۳۴،۵۶۷ تومان"; got != want {
+		t.Errorf("Toman(%q) = %q, want %q", value, got, want)
+	}
 }
 
 func Test_rial(t *testing.T) {
 	value := "123۴۵۶7"
-	assert.Equal(t, "۱،۲۳۴،۵۶۷ ﷼", Rial(value))
+	if got, want := Rial(value), "۱،۲۳۴،۵۶۷ ﷼"; got != want {
+		t.Errorf("Rial(%q) = %q, want %q", value, got, want)
+	}
 }
 
 func Test_fixArabic(t *testing.T) {
 	value := "علي‌رضا"
-	assert.Equal(t, "علی‌رضا", FixArabic(value))
+	if got, want := FixArabic(value), "علی‌رضا"; got != want {
+		t.Errorf("FixArabic(%q) = %q, want %q", value, got, want)
+	}
 }
 
 func Test_checkIsEnglish(t *testing.T) {
-	value := "علي"
-	assert.Equal(t, false, CheckIsEnglish(value))
-
-	value = "ali"
-	assert.Equal(t, true, CheckIsEnglish(value))
+	if got := CheckIsEnglish("علي"); got != false {
+		t.Errorf("CheckIsEnglish(%q) = %v, want false", "علي", got)
+	}
+	if got := CheckIsEnglish("ali"); got != true {
+		t.Errorf("CheckIsEnglish(%q) = %v, want true", "ali", got)
+	}
 }
 
 func Test_onlyPersianAlpha(t *testing.T) {
 	value := "123456شاهینshaahin"
-	assert.Equal(t, "شاهین", OnlyPersianAlpha(value))
+	if got, want := OnlyPersianAlpha(value), "شاهین"; got != want {
+		t.Errorf("OnlyPersianAlpha(%q) = %q, want %q", value, got, want)
+	}
 }
 
 func Test_Normalize(t *testing.T) {
-	anormalValue := "متن نا‌نرمال عربي و فارسی با عددهای ۱ و 1"
-	normalValue  := "متن نا نرمال عربی و فارسی با عددهای ۱ و 1"
-	assert.Equal(t,normalValue,Normalize(anormalValue))
+	value := "متن نا‌نرمال عربي و فارسی با عددهای ۱ و 1"
+	want := "متن نا نرمال عربی و فارسی با عددهای ۱ و 1"
+	if got := Normalize(value); got != want {
+		t.Errorf("Normalize(%q) = %q, want %q", value, got, want)
+	}
 }
