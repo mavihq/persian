@@ -51,6 +51,30 @@ func Test_switchToEnglishKey(t *testing.T) {
 	}
 }
 
+func Test_switchKeyBrackets(t *testing.T) {
+	if got, want := SwitchToPersianKey("[]"), "جچ"; got != want {
+		t.Errorf("SwitchToPersianKey(%q) = %q, want %q", "[]", got, want)
+	}
+	if got, want := SwitchToEnglishKey("جچ"), "[]"; got != want {
+		t.Errorf("SwitchToEnglishKey(%q) = %q, want %q", "جچ", got, want)
+	}
+}
+
+// Test_switchKeyRoundTrip checks that the layout table is a bijection, so a
+// pair that does not invert cannot be added again.
+func Test_switchKeyRoundTrip(t *testing.T) {
+	for _, pair := range persianKeyboardLayout {
+		english, persian := pair[0], pair[1]
+
+		if got := SwitchToPersianKey(english); got != persian {
+			t.Errorf("SwitchToPersianKey(%q) = %q, want %q", english, got, persian)
+		}
+		if got := SwitchToEnglishKey(persian); got != english {
+			t.Errorf("SwitchToEnglishKey(%q) = %q, want %q", persian, got, english)
+		}
+	}
+}
+
 func Test_Currency(t *testing.T) {
 	value := "123۴۵۶7"
 	if got, want := Currency(value), "۱،۲۳۴،۵۶۷"; got != want {
