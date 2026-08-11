@@ -7,6 +7,18 @@ FUZZTIME ?= 30s
 .PHONY: check
 check: fmt vet lint test ## Run everything CI runs
 
+.PHONY: build
+build: ## Build the persian CLI into ./persian
+	$(GO) build -trimpath -ldflags "-s -w" -o persian ./cmd/persian
+
+.PHONY: install
+install: ## Install the persian CLI into $$GOPATH/bin
+	$(GO) install ./cmd/persian
+
+.PHONY: image
+image: ## Build the container image locally as persian:dev
+	docker build -t persian:dev --build-arg VERSION=dev .
+
 .PHONY: test
 test: ## Run the tests with the race detector
 	$(GO) test -race -shuffle=on ./...

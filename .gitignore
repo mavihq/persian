@@ -1,3 +1,7 @@
+# Release artifacts and the locally built CLI
+/dist/
+/persian
+
 # Test and coverage output
 coverage.out
 coverage.txt
