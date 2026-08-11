@@ -104,12 +104,17 @@ jobs:
 
       # A short smoke run on every push. It is not looking for deep bugs; it is
       # there to catch a change that breaks an invariant right away.
+      #
+      # -fuzz takes one package at a time, so each package that has targets is
+      # fuzzed on its own rather than passing ./... to the whole loop.
       - name: Fuzz each target for 20s
         run: |
-          for target in $(go test -list 'Fuzz.*' ./... | grep '^Fuzz'); do
-            echo "::group::$target"
-            go test -run '^$' -fuzz "^${target}$" -fuzztime=20s ./...
-            echo "::endgroup::"
+          for pkg in $(go list ./...); do
+            for target in $(go test -list 'Fuzz.*' "$pkg" | grep '^Fuzz' || true); do
+              echo "::group::$pkg $target"
+              go test -run '^$' -fuzz "^${target}$" -fuzztime=20s "$pkg"
+              echo "::endgroup::"
+            done
           done
 
   container:

@@ -35,9 +35,12 @@ bench: ## Run the benchmarks
 
 .PHONY: fuzz
 fuzz: ## Run every fuzz target for $(FUZZTIME)
-	@for target in $$($(GO) test -list 'Fuzz.*' ./... | grep '^Fuzz'); do \
-		echo "==> $$target"; \
-		$(GO) test -run='^$$' -fuzz="^$$target$$" -fuzztime=$(FUZZTIME) ./... || exit 1; \
+	@# -fuzz takes one package at a time, hence the nested loop.
+	@for pkg in $$($(GO) list ./...); do \
+		for target in $$($(GO) test -list 'Fuzz.*' $$pkg | grep '^Fuzz' || true); do \
+			echo "==> $$pkg $$target"; \
+			$(GO) test -run='^$$' -fuzz="^$$target$$" -fuzztime=$(FUZZTIME) $$pkg || exit 1; \
+		done; \
 	done
 
 .PHONY: fmt
