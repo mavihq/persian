@@ -9,6 +9,13 @@ on:
 permissions:
   contents: read
 
+# Windows runners default to PowerShell, which splits `-coverprofile=coverage.out`
+# into two arguments and hands `.out` to go test as a package name. Bash ships on
+# every runner, so use it everywhere and keep one set of shell semantics.
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
