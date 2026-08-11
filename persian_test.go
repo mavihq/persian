@@ -126,3 +126,34 @@ func Test_Normalize(t *testing.T) {
 		t.Errorf("Normalize(%q) = %q, want %q", value, got, want)
 	}
 }
+
+func Test_NormalizeStripsHarakat(t *testing.T) {
+	cases := map[string]string{
+		"سَلامِ گَرم": "سلام گرم", // fatha and kasra
+		"سـلام":       "سلام",     // tatweel
+		"بِِ":         "ب",        // a doubled mark
+		"آب":          "اب",       // madda is a letter, not a mark
+	}
+	for value, want := range cases {
+		if got := Normalize(value); got != want {
+			t.Errorf("Normalize(%q) = %q, want %q", value, got, want)
+		}
+	}
+}
+
+// Test_NormalizeIsIdempotent guards the property callers rely on when they
+// normalize once at write time and again at query time.
+func Test_NormalizeIsIdempotent(t *testing.T) {
+	values := []string{
+		"متن نا‌نرمال عربي و فارسی",
+		"سَلامِ گَرم",
+		"بِِ",
+		"آب أمير ٱحمد",
+	}
+	for _, value := range values {
+		once := Normalize(value)
+		if twice := Normalize(once); twice != once {
+			t.Errorf("Normalize(%q) is not idempotent: %q then %q", value, once, twice)
+		}
+	}
+}
